@@ -1,0 +1,142 @@
+version: '2'
+
+run:
+  timeout: 5m
+  tests: true
+  # Modules download mode
+  modules-download-mode: readonly
+  # Allow multiple parallel golangci-lint instances
+  allow-parallel-runners: true
+
+output:
+  text:
+    print-issued-lines: true
+    print-linter-name: true
+
+linters:
+  # Default linter set: standard (default Go tools), fast, or all
+  # We use standard as the base
+  default: standard
+
+  # Enable additional linters
+  enable:
+    # Code quality and style
+    - govet # Go linter
+    - bodyclose # Checks HTTP response body is closed
+    - contextcheck # Checks context usage
+    - cyclop # Checks cyclomatic complexity
+    - dupl # Code clone detection
+    - errcheck # Checks for unchecked errors
+    - ineffassign # Checks for unnecessary assignments
+    - errorlint # Error wrapping linter
+    - exhaustive # Checks exhaustiveness of enum switches
+    - funlen # Detects long functions
+    - gocognit # Computes cognitive complexities
+    - goconst # Finds repeated strings
+    - goprintffuncname # Printf-like functions naming
+    - gosec # Security checker
+    - misspell # Spelling checker
+    - nakedret # Finds naked returns
+    - nestif # Reports deeply nested if statements
+    - nilerr # Finds nil error returns
+    - noctx # Finds http requests without context
+    - nolintlint # Reports ill-formed nolint directives
+    - prealloc # Finds slice declarations for preallocation
+    - predeclared # Finds shadowing of predeclared identifiers
+    - revive # Fast, configurable linter (replaces golint)
+    - staticcheck # Static checker
+    - tagliatelle # Checks struct tag format
+    - thelper # Detects test helpers without t.Helper()
+    - unconvert # Removes unnecessary type conversions
+    - unparam # Reports unused function parameters
+    - whitespace # Detects leading/trailing whitespace
+    - wsl_v5 # Whitespace linter (v5)
+    - unused # Detects unused constants, variables, functions, and types
+
+  # Linter-specific settings
+  settings:
+    cyclop:
+      max-complexity: 15
+    dupl:
+      threshold: 100
+    funlen:
+      lines: 100
+      statements: 50
+    gocognit:
+      min-complexity: 20
+    misspell:
+      locale: US
+    revive:
+      rules:
+        - name: var-naming
+          arguments:
+            - [] # AllowList
+            - [] # DenyList
+            - - skip-package-name-checks: true
+
+  # Exclusions configuration
+  exclusions:
+    # Use preset exclusions for common false positives
+    presets:
+      - comments
+      - std-error-handling
+      - common-false-positives
+
+    # Path-based exclusions
+    paths:
+      - vendor
+      - third_party
+      - testdata
+      - examples
+      - Godeps
+      - builtin
+
+    # Custom exclusion rules
+    rules:
+      # Exclude some linters from test files
+      - path: _test\.go
+        linters:
+          - funlen
+          - dupl
+          - gosec
+          - mnd
+
+      # Exclude from vendor
+      - path: vendor/
+        linters:
+          - stylecheck
+          - gosec
+
+# Formatters configuration (new in v2)
+formatters:
+  enable:
+    - gofmt
+    - gofumpt
+    - goimports
+    - gci
+    - golines
+    - swaggo
+
+  settings:
+    gofmt:
+      simplify: true
+      rewrite-rules:
+        - pattern: 'interface{}'
+          replacement: 'any'
+    gofumpt:
+      extra-rules: true
+      module-path: enliter-backend
+    goimports:
+      local-prefixes:
+        - enliter-backend
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(enliter-backend) # REPLACE with your module path
+        - blank
+        - dot
+        - alias
+      custom-order: true
+    golines:
+      max-len: 120

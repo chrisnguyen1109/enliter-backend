@@ -1,0 +1,3 @@
+app: ./bin/app
+worker: ./bin/worker
+scheduler: ./bin/scheduler

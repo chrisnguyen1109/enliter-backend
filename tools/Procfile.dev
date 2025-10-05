@@ -1,0 +1,3 @@
+app: air -c .tools/air/.air-api.toml
+worker: air -c tools/air/.air-worker.toml
+scheduler: air -c tools/air/.air-scheduler.toml
